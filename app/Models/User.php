@@ -27,6 +27,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'role',
         'avatar',
         'email_verified_at',
+        'wallet_balance',
     ];
 
     /**

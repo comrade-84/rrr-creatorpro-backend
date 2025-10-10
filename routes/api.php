@@ -5,8 +5,12 @@ use function Pest\Laravel\json;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Authcontroller;
 use Illuminate\Container\Attributes\Auth;
-
+use App\Http\Controllers\Creatorcontroller;
+use App\Http\Controllers\PaystackController;
 use App\Http\Controllers\SocialAuthController;
+use App\Http\Controllers\WalletController;
+use App\Http\Controllers\PlatformPriceController;
+use App\Http\Controllers\TaskerController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 
 Route::post('/register', [Authcontroller::class, 'register']);
@@ -35,6 +39,30 @@ Route::middleware('auth:sanctum')->put('/update-profile',[Authcontroller::class,
 
 Route::get('/auth/google/redirect', [SocialAuthController::class, 'redirectToGoogle']);
 Route::get('/auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback']);
+
+Route::middleware('auth:sanctum')->post('/paystack/initialize', [PaystackController::class, 'initialize']);
+Route::get('/paystack/callback', [PaystackController::class, 'callback'])->name('paystack.callback');
+
+// Platform Prices Routes
+Route::middleware(['auth:sanctum'])->group(function() {
+    Route::get('/platform-prices', [PlatformPriceController::class, 'getAllPrices']);
+    Route::post('/platform-prices', [PlatformPriceController::class, 'createPrice']);
+    Route::put('/platform-prices/{platformPrice}', [PlatformPriceController::class, 'updatePrice']);
+});
+
+// Tasker Routes
+Route::middleware('auth:sanctum')->group(function() {
+    Route::get('/tasker/campaigns', [TaskerController::class, 'getAvailableCampaigns']);
+    Route::post('/tasker/campaigns/{campaign}/claim', [TaskerController::class, 'claimTask']);
+    Route::post('/tasker/campaigns/{campaign}/submit-proof', [TaskerController::class, 'submitTaskProof']);
+});
+
+// Creator Routes
+Route::middleware('auth:sanctum')->group(function() {
+    Route::post('/creator/campaigns', [Creatorcontroller::class, 'createCampaign']);
+    Route::get('/creator/campaigns', [Creatorcontroller::class, 'myCampaigns']);
+    Route::get('/transactions', [WalletController::class, 'transactionHistory']);
+});
 
 Route::get('/user', function (Request $request) {
     return $request->user();
