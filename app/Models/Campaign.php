@@ -11,6 +11,8 @@ class campaign extends Model
 
     protected $fillable = [
         'user_id',
+        'description',
+        'requirements',
         'title',
         'platform',
         'type',

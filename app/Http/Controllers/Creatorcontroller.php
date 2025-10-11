@@ -51,6 +51,8 @@ class Creatorcontroller extends Controller
     {
         $request->validate([
             'title' => 'required|string|max:255',
+            'description' => 'required|string|max:1000',    
+        'requirements' => 'required|string|max:1000',
             'platform' => 'required|in:tiktok,facebook,instagram,youtube,x',
             'type' => 'required|in:followers,likes,comments,views',
             'target_url' => 'required|url',
@@ -76,6 +78,8 @@ class Creatorcontroller extends Controller
         
         $campaign = Campaign::create([
             'title' => $request->title,
+             'description' => $request->description, 
+        'requirements' => $request->requirements, 
             'user_id' => $user->id,
             'platform' => $request->platform,
             'type' => $request->type,
@@ -115,7 +119,7 @@ class Creatorcontroller extends Controller
         $user = Auth::user();
         $campaigns = Campaign::where('user_id', $user->id)
             ->latest()
-            ->paginate(10);
+            ->paginate(9);
         return response()->json($campaigns);
     }
 
