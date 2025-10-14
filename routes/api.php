@@ -33,15 +33,17 @@ Route::middleware('auth:sanctum')->post('/change-password',[Authcontroller::clas
 
 
 Route::post('/forgot-password', [Authcontroller::class, 'forgotPassword']);
-Route::post('/reset-password', [Authcontroller::class, 'resetPassword']);
+Route::post('/reset-password', [Authcontroller::class, 'resetP  assword']);
 Route::middleware('auth:sanctum')->post('/email/resend', [Authcontroller::class, 'resendVerification']);
-Route::middleware('auth:sanctum')->put('/update-profile',[Authcontroller::class, 'updateProfile']);
+Route::middleware('auth:sanctum')->post('/update-profile',[Authcontroller::class, 'updateProfile']);
 
 Route::get('/auth/google/redirect', [SocialAuthController::class, 'redirectToGoogle']);
 Route::get('/auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback']);
 
 Route::middleware('auth:sanctum')->post('/paystack/initialize', [PaystackController::class, 'initialize']);
 Route::get('/paystack/callback', [PaystackController::class, 'callback'])->name('paystack.callback');
+
+Route::middleware('auth:sanctum')->get('/wallet/stats', [WalletController::class, 'getWalletStats']) ;
 
 // Platform Prices Routes
 Route::middleware(['auth:sanctum'])->group(function() {
@@ -61,9 +63,14 @@ Route::middleware('auth:sanctum')->group(function() {
 Route::middleware('auth:sanctum')->group(function() {
     Route::post('/creator/campaigns', [Creatorcontroller::class, 'createCampaign']);
     Route::get('/creator/campaigns', [Creatorcontroller::class, 'myCampaigns']);
+    Route::get('/creator/analytics', [Creatorcontroller::class, 'getAnalytics']);
     Route::get('/transactions', [WalletController::class, 'transactionHistory']);
+    Route::post('/withdraw', [WalletController::class, 'requestWithdrawal']);
 });
 
 Route::get('/user', function (Request $request) {
-    return $request->user();
+    $user = $request->user();
+    $userData = $user->toArray();
+    $userData['avatar'] = $user->avatar ? url(asset('storage/' . $user->avatar)) : null;
+    return response()->json($userData);
 })->middleware('auth:sanctum');

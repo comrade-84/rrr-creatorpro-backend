@@ -64,7 +64,8 @@ class PaystackController extends Controller
                 'amount' => $amount,
                 'type' => 'credit',
                 'status' => 'pending',
-                'reference' => $reference
+                'reference' => $reference,
+                'description' => 'Paystack Deposit'
             ]);
 
             // Initialize payment with Paystack

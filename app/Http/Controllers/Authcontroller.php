@@ -10,6 +10,7 @@ use Illuminate\Container\Attributes\Auth;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Log;
 
 class Authcontroller extends Controller
 {
@@ -254,17 +255,31 @@ class Authcontroller extends Controller
             'avatar' => 'sometimes|file|image|max:2048',
         ]);
 
+        // Handle avatar upload
         if ($request->hasFile('avatar')) {
-            $avatarPath = $request->file('avatar')->store('avatars', 'public');
+            $file = $request->file('avatar');
+            if (!$file->isValid()) {
+                return response()->json(['message' => 'Invalid file upload'], 400);
+            }
+            $avatarPath = $file->store('avatars', 'public');
+            if (!$avatarPath) {
+                return response()->json(['message' => 'Failed to upload avatar'], 500);
+            }
             $user->avatar = $avatarPath;
         }
 
+        // Handle password change
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);
-            $user->tokens()->delete(); // optional: logout from all devices
+            $user->tokens()->delete();
         }
 
-        $user->fill($request->only('name', 'email'))->save();
+        // Update other fields
+        $user->fill($request->only('name', 'email'));
+        $user->save();
+
+        // Always return full avatar URL with app domain or null
+        $avatarUrl = $user->avatar ? url(asset('storage/' . $user->avatar)) : null;
 
         return response()->json([
             'message' => 'Profile updated successfully',
@@ -272,9 +287,7 @@ class Authcontroller extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
-                'avatar' => $user->avatar
-                    ? asset('storage/' . $user->avatar)
-                    : null,
+                'avatar' => $avatarUrl,
             ],
         ]);
     }
